@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo ảnh từ vựng · Lớp 9 Unit 1 · Smith Lộc Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#142b63;--rose:#9b2c5a;--sun:#ffcb49;--ink:#1b2350;--mut:#5b6390;--bg:#f4f1ff;--ok:#2fb35a;--no:#e03131}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:linear-gradient(120deg,var(--navy),var(--rose));color:#fff;padding:18px 16px 20px}
+header .w,main{max-width:720px;margin:0 auto}
+header small{color:var(--sun);font-weight:800;font-size:13px}
+h1{font-family:"Baloo 2",sans-serif;font-size:clamp(26px,6vw,36px);line-height:1.05;margin:4px 0 6px}
+header p{margin:0;opacity:.9;font-size:15px}
+nav{display:flex;gap:8px;margin-top:14px}
+nav button{flex:1;min-height:46px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-weight:800}
+nav button.on{background:var(--sun);color:var(--navy)}
+main{padding:16px 14px 48px}
+.card{background:#fff;border-radius:24px;padding:16px;box-shadow:0 6px 20px rgba(40,40,120,.08)}
+.pic{position:relative;aspect-ratio:1;max-width:340px;margin:0 auto;border-radius:20px;overflow:hidden;background:#e9e6fb}
+.pic img{width:100%;height:100%;display:block;object-fit:cover;opacity:0;transition:opacity .35s}
+.pic img.in{opacity:1}
+.pic .err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;color:var(--mut);font-weight:700}
+.pic.bad .err{display:grid}
+.meta{text-align:center;color:var(--mut);font-size:14px;margin-top:10px}
+.bar{height:10px;border-radius:9px;background:#eceffa;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--navy));transition:width .25s}
+.word{font-family:"Baloo 2",sans-serif;font-size:clamp(28px,7vw,40px);text-align:center;margin:6px 0 0;line-height:1.1}
+.back{display:none;background:#e8f8ee;border-radius:16px;padding:12px;margin-top:12px;text-align:center}
+.back.on{display:block}
+.back b{display:block;color:#167a3a;font-size:19px}
+.back mark{background:#ffe58a;border-radius:4px;padding:0 3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.row button{min-height:46px;padding:0 18px;border-radius:999px;font-weight:800;background:#eceafd;color:var(--ink)}
+.row .main{background:var(--navy);color:#fff}
+.row .go{background:var(--rose);color:#fff}
+.q{font-family:"Baloo 2",sans-serif;font-size:22px;text-align:center;margin:12px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.opts button{min-height:56px;border-radius:16px;background:#eceafd;font-weight:800;font-size:16px;padding:8px}
+.opts button.ok{background:#c9f7d6;outline:3px solid var(--ok)}
+.opts button.no{background:#ffd4d4;outline:3px solid var(--no)}
+.done{text-align:center;padding:18px 6px}
+.done .big{font-family:"Baloo 2",sans-serif;font-size:44px;color:var(--rose);line-height:1}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <small>SMITH LỘC LEARNING · BẢN DEMO ẢNH</small>
+  <h1>Lớp 9 · Unit 1 – Local community</h1>
+  <p>26 từ, mỗi từ một ảnh vẽ riêng. Ảnh tải từ GitHub Pages, mỗi ảnh khoảng 10–20 KB.</p>
+  <nav><button id="tFc" class="on">Flashcard</button><button id="tEx">Bài tập</button></nav>
+</div></header>
+<main>
+  <section id="fc" class="card">
+    <div class="pic" id="fPic"><img id="fImg" alt=""><div class="err">Không tải được ảnh</div></div>
+    <div class="meta" id="fMeta"></div>
+    <div class="bar"><i id="fBar"></i></div>
+    <p class="word" id="fWord"></p>
+    <div class="back" id="fBack"><b id="fVi"></b><span id="fEx"></span></div>
+    <div class="row">
+      <button id="fPrev">← Trước</button>
+      <button id="fFlip" class="main">Lật thẻ</button>
+      <button id="fSay">🔊 Nghe</button>
+      <button id="fNext" class="go">Tiếp →</button>
+    </div>
+  </section>
+  <section id="ex" class="card" hidden>
+    <div id="exQ">
+      <div class="meta" id="eMeta"></div>
+      <div class="bar"><i id="eBar"></i></div>
+      <div class="pic" id="ePic"><img id="eImg" alt=""><div class="err">Không tải được ảnh</div></div>
+      <p class="q">Hình này là từ nào?</p>
+      <div class="opts" id="eOpts"></div>
+    </div>
+    <div class="done" id="exDone" hidden>
+      <div class="big" id="eScore"></div>
+      <p id="eMsg"></p>
+      <div class="row"><button id="eAgain" class="go">Làm lại</button></div>
+    </div>
+  </section>
+  <p class="note">Bản demo để duyệt ảnh. Câu ví dụ chép từ web Smith Lộc Learning V6.8.6.</p>
+</main>
+<script>
+{
+const W=[
+["community-helper","community helper","Danh từ/cụm danh từ","người hỗ trợ cộng đồng","A community helper makes life easier for local people."],
+["artisan","artisan","Danh từ","nghệ nhân","The artisan shaped a bowl by hand."],
+["handicraft","handicraft","Danh từ","đồ thủ công","This basket is a local handicraft."],
+["pottery","pottery","Danh từ","đồ gốm","We watched a demonstration of how pottery is made."],
+["craft-village","craft village","Cụm danh từ","làng nghề","Our class visited a craft village."],
+["local-speciality","local speciality","Cụm danh từ","đặc sản địa phương","This sweet cake is a local speciality."],
+["conical-hat","conical hat","Cụm danh từ","nón lá","She wore a conical hat in the sun."],
+["garbage-collector","garbage collector","Cụm danh từ","nhân viên thu gom rác","The garbage collector empties the bins every morning."],
+["delivery-person","delivery person","Cụm danh từ","nhân viên giao hàng","A delivery person brought the parcel."],
+["firefighter","firefighter","Danh từ","lính cứu hỏa","The firefighter carried a hose to the building."],
+["electrician","electrician","Danh từ","thợ điện","An electrician repaired the lights."],
+["facilities","facilities","Danh từ","cơ sở vật chất","The school has excellent sports facilities."],
+["suburb","suburb","Danh từ","vùng ngoại ô","They live in a quiet suburb."],
+["preserve","preserve","Động từ","gìn giữ","The club works to preserve local crafts."],
+["pass-down","pass down","Cụm động từ","truyền lại","Grandparents often pass down family recipes."],
+["find-out","find out","Cụm động từ","tìm hiểu, phát hiện","We want to find out how the bowls are made."],
+["look-around","look around","Cụm động từ","đi xem xung quanh","Let's look around the workshop."],
+["take-care-of","take care of","Cụm động từ","chăm sóc","Residents take care of the small garden."],
+["get-on-with","get on with","Cụm động từ","hòa thuận với","I get on with my neighbours."],
+["run-out-of","run out of","Cụm động từ","hết, cạn","We might run out of clay soon."],
+["stadium","stadium","Danh từ","sân vận động","The match took place at the stadium."],
+["playground","playground","Danh từ","sân chơi","Children played in the new playground."],
+["community-clean-up","community clean-up","Cụm danh từ","buổi dọn vệ sinh cộng đồng","Our community clean-up begins at eight."],
+["recycling-centre","recycling centre","Cụm danh từ","trung tâm tái chế","We took the paper to a recycling centre."],
+["volunteer","volunteer","Danh từ","tình nguyện viên","A volunteer gave each group a map."],
+["cooperation","cooperation","Danh từ","sự hợp tác","The project succeeded through cooperation."]
+].map(([id,en,type,vi,ex])=>({id,en,type,vi,ex,src:"lop9/u1/l9-u1-"+id+".webp"}));
+
+const $=i=>document.getElementById(i);
+const cache={};
+const preload=w=>{if(w&&!cache[w.id]){const im=new Image();im.src=w.src;cache[w.id]=im}};
+const show=(pic,img,w)=>{pic.classList.remove("bad");img.classList.remove("in");img.alt=w.en;
+  img.onload=()=>img.classList.add("in");img.onerror=()=>pic.classList.add("bad");img.src=w.src;
+  if(img.complete&&img.naturalWidth)img.classList.add("in")};
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+
+let i=0;
+const drawFc=()=>{const w=W[i];show($("fPic"),$("fImg"),w);
+  $("fMeta").textContent="Thẻ "+(i+1)+"/"+W.length+" · "+w.type;
+  $("fBar").style.width=((i+1)/W.length*100)+"%";
+  $("fWord").textContent=w.en;$("fBack").classList.remove("on");
+  $("fVi").textContent=w.vi;
+  const re=new RegExp("("+w.en.replace(/[-]/g,"\\-")+")","i");
+  $("fEx").innerHTML=esc(w.ex).replace(re,"<mark>$1</mark>");
+  preload(W[i+1]);preload(W[i+2])};
+$("fPrev").onclick=()=>{i=(i-1+W.length)%W.length;drawFc()};
+$("fNext").onclick=()=>{i=(i+1)%W.length;drawFc()};
+$("fFlip").onclick=()=>$("fBack").classList.toggle("on");
+$("fSay").onclick=()=>say(W[i].en);
+addEventListener("keydown",e=>{if($("fc").hidden)return;if(e.key==="ArrowRight")$("fNext").click();if(e.key==="ArrowLeft")$("fPrev").click()});
+
+const N=10;let qs=[],k=0,score=0;
+const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+const startEx=()=>{qs=shuffle(W).slice(0,N);k=0;score=0;$("exQ").hidden=false;$("exDone").hidden=true;drawQ()};
+const drawQ=()=>{const w=qs[k];show($("ePic"),$("eImg"),w);preload(qs[k+1]);
+  $("eMeta").textContent="Câu "+(k+1)+"/"+N;$("eBar").style.width=((k+1)/N*100)+"%";
+  const opts=shuffle([w,...shuffle(W.filter(x=>x!==w)).slice(0,3)]);
+  $("eOpts").innerHTML=opts.map(o=>'<button data-id="'+o.id+'">'+esc(o.en)+'</button>').join("");
+  let locked=false;
+  $("eOpts").onclick=e=>{const b=e.target.closest("button");if(!b||locked)return;locked=true;
+    const right=b.dataset.id===w.id;if(right)score++;
+    b.classList.add(right?"ok":"no");
+    if(!right)$("eOpts").querySelector('[data-id="'+w.id+'"]').classList.add("ok");
+    say(w.en);
+    setTimeout(()=>{k++;if(k<N)drawQ();else{ $("exQ").hidden=true;$("exDone").hidden=false;
+      $("eScore").textContent=score+"/"+N;
+      $("eMsg").textContent=score>=9?"Xuất sắc!":score>=7?"Giỏi lắm!":"Cố lên, làm lại nhé!"}},900)}};
+$("eAgain").onclick=startEx;
+
+const tab=t=>{$("fc").hidden=t!=="fc";$("ex").hidden=t!=="ex";$("tFc").classList.toggle("on",t==="fc");$("tEx").classList.toggle("on",t==="ex");if(t==="ex")startEx()};
+$("tFc").onclick=()=>tab("fc");$("tEx").onclick=()=>tab("ex");
+drawFc();
+}
+</script>
+</body>
+</html>
