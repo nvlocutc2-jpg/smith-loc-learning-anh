@@ -13,6 +13,8 @@ function clear(node){while(node.firstChild)node.removeChild(node.firstChild);}
 function activeFlight(){return view==='gameScreen';}
 function show(screen){
  view=screen;
+ document.documentElement.classList.toggle('playing',screen==='gameScreen');
+ document.documentElement.classList.remove('typing-answer');
  for(const name of ['mapScreen','readyScreen','gameScreen','resultScreen'])$(name).hidden=name!==screen;
  if(screen!=='gameScreen')stopFrame();
  window.scrollTo(0,0);
@@ -186,9 +188,22 @@ async function ask(){
 function img(url,label){
  const node=box('img');node.alt=label||'';node.src=url;node.decoding='async';return node;
 }
+function keepAnswerVisible(){
+ const input=document.activeElement;
+ const viewport=window.visualViewport;
+ if(!activeFlight()||!input||!viewport||!input.closest('.answer-entry'))return;
+ const form=input.parentElement;
+ const rect=form.getBoundingClientRect(),top=viewport.offsetTop,bottom=top+viewport.height;
+ if(rect.bottom>bottom-6)window.scrollBy(0,Math.ceil(rect.bottom-bottom+6));
+ else if(rect.top<top+6)window.scrollBy(0,Math.floor(rect.top-top-6));
+}
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',keepAnswerVisible);
+}
 function renderQuestion(fallback){
  const q=G.cur,spec=LEVELS[q.level-1];
  G.state='ask';G.t0=performance.now();G.deadline=spec.deadline?G.t0+spec.deadline*1000:0;
+ document.documentElement.classList.remove('typing-answer');
  clear($('qBody'));clear($('qOpts'));$('qOpts').className=q.kind==='listen'?'opts pics':'opts';
  $('qType').textContent=QUESTION_TYPES[q.kind];hud();
  $('wind').className='wind';void $('wind').offsetWidth;$('wind').style.setProperty('--wind-time',spec.wind+'s');$('wind').classList.add('go');
@@ -208,6 +223,14 @@ function renderQuestion(fallback){
  if(q.kind==='type'||q.kind==='hearType'){
   const form=box('form',undefined,'answer-entry'),input=box('input');input.type='text';input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;
   input.placeholder='Gõ từ tiếng Anh';input.setAttribute('aria-label','Gõ từ tiếng Anh');
+  input.addEventListener('focus',()=>{
+   document.documentElement.classList.add('typing-answer');
+   requestAnimationFrame(keepAnswerVisible);
+  });
+  input.addEventListener('blur',()=>{
+   document.documentElement.classList.remove('typing-answer');
+   if(activeFlight())requestAnimationFrame(resize);
+  });
   const submit=box('button','Trả lời','act');submit.type='submit';
   form.appendChild(input);form.appendChild(submit);form.onsubmit=e=>{e.preventDefault();if(input.value.trim())answer(input.value);};
   $('qOpts').appendChild(form);
@@ -244,10 +267,10 @@ function answer(value,button,timedOut=false){
  if(G.state!=='ask')return;
  const now=performance.now(),q=G.cur;
  timedOut=timedOut||Boolean(G.deadline&&now>=G.deadline);
- const clean=t=>q.kind==='spell'?norm(t).replace(/\s/g,''):norm(t);
- const correct=!timedOut&&clean(value)===clean(q.word.en);
+ const correct=!timedOut&&correctAnswer(q,value);
  const fast=correct&&now-G.t0<LEVELS[q.level-1].wind*1000;
  G.state='feedback';G.asked++;
+ document.documentElement.classList.remove('typing-answer');
  for(const item of $('qOpts').querySelectorAll('button,input')){
   item.disabled=true;
   if(item.dataset.wordId===q.word.id)item.classList.add('ok');

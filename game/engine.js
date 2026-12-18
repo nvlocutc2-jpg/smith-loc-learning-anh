@@ -61,9 +61,18 @@ function typeGroup(type){
  if(/^(adv\b|trạng từ|cụm trạng từ)/.test(text))return 'adverb';
  return text;
 }
+function answerKey(text){return String(text||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu,'');}
+const TYPED_ALIASES={"G6U4W15":["bustling"],"G6U5W07":["takepartin"],"G6U5W17":["sunscreen"],"G7U2W25":["suncream"],"G7U3W22":["joinin"],"U4W022":["giveaperformance"],"G8U6W00":["wayoflife"],"G9U2W13":["busy"],"G9U5W06":["perform"],"G9U6W01":["wayoflife"],"G9U6W22":["lifestyle"]};
+function correctAnswer(q,value){
+ if(q.kind==='type'||q.kind==='hearType'){
+  const key=answerKey(value);
+  return !!key&&(key===answerKey(q.word.en)||(TYPED_ALIASES[q.word.id]||[]).includes(key));
+ }
+ const clean=t=>q.kind==='spell'?norm(t).replace(/\s/g,''):norm(t);
+ return clean(value)===clean(q.word.en);
+}
 function chooseDistractors(word,pool,kind,level,count){
- const correct=norm(kind==='listen'?word.img:word.en);
- const used=new Set([correct]);
+ const usedEn=new Set([answerKey(word.en)]),usedVi=new Set([answerKey(word.vi)]),usedImages=new Set([word.img]);
  const group=typeGroup(word.type),head=norm(word.en).slice(0,2);
  const ranked=shuffle(pool).map(other=>{
   const term=norm(other.en),similarity=(term.slice(0,2)===head?3:0)+(term.split(' ').length===norm(word.en).split(' ').length?1:0);
@@ -71,9 +80,11 @@ function chooseDistractors(word,pool,kind,level,count){
  }).sort((a,b)=>b.rank-a.rank);
  const selected=[];
  for(const entry of ranked){
-  const other=entry.other,key=norm(kind==='listen'?other.img:other.en);
-  if(!key||used.has(key)||other.id===word.id||norm(other.en)===norm(word.en)||(kind==='vi'&&norm(other.vi)===norm(word.vi)))continue;
-  used.add(key);selected.push(other);
+  const other=entry.other,en=answerKey(other.en),vi=answerKey(other.vi);
+  if(!en||other.id===word.id||usedEn.has(en)||(vi&&usedVi.has(vi))||
+     (kind==='listen'&&(!other.img||usedImages.has(other.img))))continue;
+  usedEn.add(en);if(vi)usedVi.add(vi);if(other.img)usedImages.add(other.img);
+  selected.push(other);
   if(selected.length>=count-1)break;
  }
  return shuffle([word].concat(selected));

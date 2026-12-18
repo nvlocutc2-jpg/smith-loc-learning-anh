@@ -36,7 +36,7 @@ const lowDevice=(typeof navigator.deviceMemory==='number'&&navigator.deviceMemor
 let eco=motion.matches||lowDevice, slowMs=0, frameMs=0, frameCount=0, fps=0, raf=0;
 let scenery=null,artLevel=1;
 const GROUND=()=>ch-25;
-const altY=a=>{const top=69,bot=GROUND()-24;return bot-(bot-top)*a/4};
+const altY=a=>{const top=ch<=150?43:69,bot=GROUND()-24;return bot-(bot-top)*a/4};
 const TAU=Math.PI*2;
 function disc(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();}
 function shape(c,p,fill,stroke){
@@ -80,6 +80,7 @@ function buildScene(){
  return {sky,far,mid,near,still,portal,mam};
 }
 function resize(){
+ if(!cv.clientWidth||!cv.clientHeight)return;
  const w=Math.max(1,cv.clientWidth),h=Math.max(1,cv.clientHeight),d=eco?1:Math.min(2,window.devicePixelRatio||1);
  if(cw===w&&ch===h&&pixel===d&&cache)return;
  cw=w;ch=h;pixel=d;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cx.setTransform(d,0,0,d,0,0);
