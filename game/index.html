@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mầm bay qua Unit · Smith Lộc Learning</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="game.css">
+<script defer src="units.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="brand">
+    <span class="wordmark"><span class="mark" aria-hidden="true">🌱</span> SMITH LỘC LEARNING</span>
+    <span class="lesson">Global Success · Lớp 6–9</span>
+  </header>
+  <div class="title-row"><h1>Mầm bay qua Unit</h1></div>
+  <section id="mapScreen" class="panel" aria-label="Bản đồ hành trình">
+    <div class="map-toolbar">
+      <nav id="grades" class="themes" aria-label="Chọn lớp">
+        <button type="button" class="theme-chip" data-grade="6">Lớp 6</button>
+        <button type="button" class="theme-chip" data-grade="7">Lớp 7</button>
+        <button type="button" class="theme-chip" data-grade="8">Lớp 8</button>
+        <button type="button" class="theme-chip" data-grade="9">Lớp 9</button>
+      </nav>
+      <details class="teacher"><summary>Giáo viên</summary>
+        <label><input type="checkbox" id="teacherOpen"> Mở tất cả để thử</label>
+        <label>Khóa cấp khi kiểm tra <select id="teacherLevel"><option value="0">Theo trạm, có điều chỉnh</option></select></label>
+      </details>
+    </div>
+    <div class="journey">
+      <div><h2>Bản đồ hành trình</h2><p>Đạt 7/10 trong Unit test để mở trạm tiếp theo.</p></div>
+      <label>Phụ kiện Mầm <select id="gear"></select></label>
+    </div>
+    <ol id="stations" class="stations"></ol>
+    <p id="mapMessage" role="status"></p>
+  </section>
+  <section id="readyScreen" class="panel ready" hidden>
+    <button type="button" class="act alt back-map">← Bản đồ</button>
+    <div class="bubble"><h2 id="readyTitle"></h2><p id="readyText"></p></div>
+    <div class="ready-actions">
+      <button type="button" class="mode" data-mode="practice"><span class="ic">🎮</span><span><b>Luyện tập</b><span>Bay tới khi Mầm chạm đất.</span></span></button>
+      <button type="button" class="mode" data-mode="test"><span class="ic">📝</span><span><b id="testTitle">Unit test</b><span>Điểm tính theo số câu đúng.</span></span></button>
+      <button type="button" class="mode" data-mode="challenge"><span class="ic">🚀</span><span><b>Thử thách lại</b><span>Cấp cao hơn khi đã qua Unit.</span></span></button>
+    </div>
+    <p id="loadStatus" role="status"></p>
+  </section>
+  <div class="play-layout" id="gameScreen" hidden>
+    <div class="scene-frame">
+      <div class="hud">
+        <div class="scene-label"><strong id="sceneTitle"></strong><small id="sceneUnit"></small></div>
+        <div class="hud-stats">
+          <span class="pill" id="hStar">⭐ 0</span><span class="pill" id="hProg"></span>
+          <button type="button" class="pill btn" id="hMute" aria-label="Tắt âm thanh">🔊</button>
+        </div>
+      </div>
+      <div class="stage" id="stage"><canvas id="cv" aria-label="Mầm bay qua cổng, độ cao từ bậc 0 đến bậc 4"></canvas></div>
+      <div class="scene-feedback"><div class="float-feedback" id="float" aria-hidden="true" hidden></div></div>
+    </div>
+    <main class="panel">
+      <div class="qtype"><span id="qType"></span><span id="qNum"></span></div>
+      <div id="levelsInfo" class="level-info"></div>
+      <div class="wind off" id="wind"><i></i></div>
+      <div class="qbody" id="qBody"></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="toast" id="toast" role="status"></div>
+      <button type="button" class="act alt back-map">← Bản đồ</button>
+    </main>
+  </div>
+  <section id="resultScreen" class="panel ready" hidden>
+    <div class="res" id="res"></div>
+    <div id="wrongBox"></div>
+    <div class="row"><button type="button" class="act" id="again">Chơi lại</button><button type="button" class="act alt back-map">Về bản đồ</button></div>
+  </section>
+</div>
+</body>
+</html>
