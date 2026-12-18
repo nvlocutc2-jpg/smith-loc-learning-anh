@@ -87,7 +87,7 @@ h3{font-family:"Baloo 2",sans-serif;margin:8px 0 6px;font-size:18px}
   <main class="panel">
     <section class="screen" id="scStart">
       <div class="bubble">Chào bạn! Mình là Mầm 🌱. Trả lời đúng thì mình bay lên, trả lời sai thì mình rơi xuống một bậc. Giúp mình bay qua các cổng mây nhé!</div>
-      <button class="mode" data-mode="practice"><span class="ic" style="background:#fff1c9">🎮</span><span><b>Luyện tập</b><span>Bay mãi tới khi Mầm chạm đất. Mỗi lần bay qua cổng là một điểm, phá kỷ lục của chính mình.</span></span></button>
+      <button class="mode" data-mode="practice"><span class="ic" style="background:#fff1c9">🎮</span><span><b>Luyện tập</b><span>Bay mãi tới khi Mầm chạm đất. Mỗi cổng mây bay xuyên qua là một điểm, phá kỷ lục của chính mình.</span></span></button>
       <button class="mode" data-mode="test"><span class="ic" style="background:#e5e0ff">📝</span><span><b>Unit test · 10 câu</b><span>Điểm tính theo số câu đúng. Mầm có chạm đất cũng không sao, bạn vẫn làm tiếp tới hết bài.</span></span></button>
       <p class="note">Bản demo: chưa nối với web, điểm chưa gửi về khu giáo viên.</p>
     </section>
@@ -176,7 +176,7 @@ function makeQ(){const w=nextWord();const type=nextType();const opts=shuffle([w,
 
 function hud(){$("hStar").textContent="⭐ "+G.stars;
   if(G.mode==="test")$("hProg").textContent="Câu "+Math.min(G.asked+(G.state==="ask"?1:0),TEST_N)+"/"+TEST_N;
-  else if(G.mode==="practice")$("hProg").textContent="Cổng "+G.asked+" · Kỷ lục "+G.best;
+  else if(G.mode==="practice")$("hProg").textContent="Cổng "+G.right+" · Kỷ lục "+G.best;
   else $("hProg").textContent="Sẵn sàng"}
 function screen(id){for(const s of["scStart","scQ","scEnd"])$(s).hidden=s!==id}
 
@@ -188,7 +188,7 @@ function waiting(){$("qType").textContent="";$("qNum").textContent="";$("wind").
 
 function ask(){G.state="ask";G.t0=performance.now();const q=G.cur,w=q.w;hud();
   const label={pic:"Nhìn hình chọn từ",listen:"Nghe và chọn hình",vi:"Chọn từ đúng nghĩa",fill:"Điền từ vào chỗ trống"}[q.type];
-  $("qType").textContent=label;$("qNum").textContent=G.mode==="test"?("Câu "+(G.asked+1)+"/"+TEST_N):("Cổng "+(G.asked+1));
+  $("qType").textContent=label;$("qNum").textContent=G.mode==="test"?("Câu "+(G.asked+1)+"/"+TEST_N):("Câu "+(G.asked+1));
   const wind=$("wind");wind.classList.remove("go","off");$("qOpts").className=q.type==="listen"?"opts pics":"opts";void wind.offsetWidth;wind.classList.add("go");
   let body="";
   if(q.type==="pic")body='<img class="qpic" alt="Hình minh họa" src="'+w.src+'" onload="this.classList.add(\'in\')">';
@@ -221,9 +221,9 @@ function finish(){G.state="end";hud();screen("scEnd");let html;
   if(G.mode==="test"){const s=(G.right/TEST_N*10);const msg=G.right>=8?"Mầm hạ cánh xuất sắc! 🏆":G.right>=5?"Mầm hạ cánh an toàn 👍":"Cùng ôn lại rồi bay lần nữa nhé 💪";
     html='<div class="big">'+G.right+'/'+TEST_N+' câu đúng</div><div class="sub">Điểm '+s.toFixed(1).replace(".",",")+' · ⭐ '+G.stars+'</div><p><b>'+msg+'</b></p><div class="sub" style="font-size:13px">Bản thật: điểm này gửi về khu giáo viên như bài kiểm tra hiện nay.</div>';
     if(G.right>=5)SFX.win();
-  }else{const rec=G.asked>G.best;if(rec){G.best=G.asked;localStorage.setItem("mam_best_l9u1",G.best)}
-    html='<div class="big">Bay qua '+G.asked+' cổng mây</div><div class="sub">Đúng '+G.right+' câu · ⭐ '+G.stars+'</div><p><b>'+(rec?"Kỷ lục mới! 🎉":"Kỷ lục của bạn: "+G.best+" cổng")+'</b></p>';
-    if(rec)SFX.win();
+  }else{const rec=G.right>G.best;if(rec){G.best=G.right;localStorage.setItem("mam_best_l9u1",G.best)}
+    html='<div class="big">Bay xuyên '+G.right+' cổng mây</div><div class="sub">Trả lời '+G.asked+' câu · ⭐ '+G.stars+'</div><p><b>'+(rec?"Kỷ lục mới! 🎉":"Kỷ lục của bạn: "+G.best+" cổng")+'</b></p>';
+    if(rec)SFX.win();hud();
   }
   $("res").innerHTML=html;
   $("wrongBox").innerHTML=G.wrong.length?'<h3>Ôn lại câu sai</h3>'+G.wrong.map(q=>'<div class="wrong"><img alt="" src="'+q.w.src+'"><div><b>'+esc(q.w.en)+'</b><span>'+esc(q.w.vi)+'</span></div></div>').join(""):'<h3>Không sai câu nào. Giỏi quá! 🌟</h3>';
