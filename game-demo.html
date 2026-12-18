@@ -18,7 +18,7 @@ header{padding:10px 14px 9px;background:linear-gradient(135deg,#6c5ce7,#a66cff);
 header small{display:block;font-size:11px;letter-spacing:.08em;font-weight:900;opacity:.85}
 header h1{font-family:"Baloo 2",sans-serif;font-size:21px;margin:0;line-height:1.15}
 .stage{position:relative;background:#9fdcff}
-canvas{display:block;width:100%;height:250px}
+canvas{display:block;width:100%;height:260px}
 .hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;justify-content:flex-end;align-items:center;pointer-events:none}
 .pill{background:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;font-weight:900;font-size:14px;box-shadow:0 2px 0 rgba(43,35,80,.12)}
 .pill.btn{pointer-events:auto;border:0;cursor:pointer}
@@ -47,7 +47,9 @@ canvas{display:block;width:100%;height:250px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{min-height:56px;border:3px solid #2b235014;background:#fff;border-radius:16px;padding:8px;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #2b23501c;transition:transform .08s}
 .opt:active{transform:translateY(3px)}
+.opts.pics{grid-template-columns:repeat(2,minmax(0,132px));justify-content:center}
 .opt.pic{padding:4px;aspect-ratio:1/1;min-height:0}
+.wind.off{visibility:hidden}
 .opt.pic img{width:100%;height:100%;object-fit:cover;border-radius:11px;display:block;background:#eee8ff}
 .opt.ok{background:#dff7e9;border-color:var(--ok)}
 .opt.bad{background:#ffe3e7;border-color:var(--bad)}
@@ -161,7 +163,7 @@ $("hMute").onclick=()=>{muted=!muted;$("hMute").textContent=muted?"🔇":"🔊"}
 const cv=$("cv"),cx=cv.getContext("2d");let cw=360,ch=250;
 function resize(){const d=Math.min(2,devicePixelRatio||1);cw=cv.clientWidth;ch=cv.clientHeight;cv.width=Math.round(cw*d);cv.height=Math.round(ch*d);cx.setTransform(d,0,0,d,0,0);if(G.bird){G.bird.x=cw*.28;G.bird.ty=altY(G.alt);}for(const r of G.rings)r.y=altY(r.a)}
 const GROUND=()=>ch-30;
-const altY=a=>{const top=56,bot=GROUND()-26;return bot-(bot-top)*a/4};
+const altY=a=>{const top=82,bot=GROUND()-26;return bot-(bot-top)*a/4};
 
 /* ---------- Trạng thái trò chơi ---------- */
 const TEST_N=10,SPEED=135,TYPES=["pic","listen","vi","fill"];
@@ -182,12 +184,12 @@ function start(mode){G.mode=mode;G.alt=3;G.rings=[];G.parts=[];G.stars=0;G.asked
   G.bird.x=cw*.28;G.bird.ty=altY(3);G.bird.y=G.bird.ty;
   screen("scQ");waiting();spawnRing();G.state="fly";hud()}
 function spawnRing(){const a=Math.min(4,G.alt+1);G.rings.push({x:cw+60,a,y:altY(a),hit:null,passed:false});G.cur=makeQ();preload(G.cur.w);if(G.cur.type==="listen")G.cur.opts.forEach(preload)}
-function waiting(){$("qType").textContent="";$("qNum").textContent="";$("wind").classList.remove("go");$("qBody").innerHTML='<p class="wait">Mầm đang bay tới cổng mây…</p>';$("qOpts").innerHTML="";$("toast").textContent="";$("toast").className="toast"}
+function waiting(){$("qType").textContent="";$("qNum").textContent="";$("wind").classList.remove("go");$("wind").classList.add("off");$("qBody").innerHTML='<p class="wait">Mầm đang bay tới cổng mây…</p>';$("qOpts").innerHTML="";$("qOpts").className="opts";$("toast").textContent="";$("toast").className="toast"}
 
 function ask(){G.state="ask";G.t0=performance.now();const q=G.cur,w=q.w;hud();
   const label={pic:"Nhìn hình chọn từ",listen:"Nghe và chọn hình",vi:"Chọn từ đúng nghĩa",fill:"Điền từ vào chỗ trống"}[q.type];
   $("qType").textContent=label;$("qNum").textContent=G.mode==="test"?("Câu "+(G.asked+1)+"/"+TEST_N):("Cổng "+(G.asked+1));
-  const wind=$("wind");wind.classList.remove("go");void wind.offsetWidth;wind.classList.add("go");
+  const wind=$("wind");wind.classList.remove("go","off");$("qOpts").className=q.type==="listen"?"opts pics":"opts";void wind.offsetWidth;wind.classList.add("go");
   let body="";
   if(q.type==="pic")body='<img class="qpic" alt="Hình minh họa" src="'+w.src+'" onload="this.classList.add(\'in\')">';
   if(q.type==="listen")body='<button class="listen" id="again1">🔊 Nghe lại</button>';
@@ -211,7 +213,7 @@ function answer(i,btn){if(G.state!=="ask")return;G.state="wait";const q=G.cur,ok
   else{G.wrong.push(q);G.alt=Math.max(0,G.alt-1);SFX.down();t.className="toast bad";t.textContent="Chưa đúng. Đáp án: "+q.w.en+" ("+q.w.vi+")"}
   G.bird.ty=altY(G.alt);hud();
   if(!ok&&G.mode==="practice"&&G.alt===0){setTimeout(()=>{G.state="fall";SFX.crash()},1300);return}
-  setTimeout(()=>{G.state="pass";waiting()},ok?700:1800);
+  setTimeout(()=>{G.state="pass";waiting()},ok?1100:1900);
 }
 function afterGate(){if(G.mode==="test"&&G.asked>=TEST_N){finish();return}spawnRing();G.state="fly"}
 
@@ -291,6 +293,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const b=G.bir
 
 resize();G.bird.x=cw*.28;G.bird.ty=G.bird.y=altY(3);addEventListener("resize",resize);hud();requestAnimationFrame(loop);
 W.slice(0,6).forEach(preload);
+window.__mam=G;
 })();
 </script>
 </body>
