@@ -32,17 +32,18 @@ h1{font-size:clamp(33px,5.4vw,65px);line-height:1;margin:0;color:#2f2549;letter-
 .scene-frame{border:1px solid #d7cbe6;border-radius:25px;background:#fff;padding:6px;box-shadow:0 5px 0 #d5c9e8;min-width:0}
 .stage{position:relative;border-radius:19px;overflow:hidden;background:#92c1d5;isolation:isolate}
 canvas{display:block;width:100%;height:354px}
-.hud{position:absolute;top:9px;left:9px;right:9px;display:flex;gap:5px;align-items:center;justify-content:flex-end;pointer-events:none}
+.hud{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;justify-content:space-between;padding:3px 4px 6px}
+.hud-stats{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .pill{border:1px solid #fff;background:#fff1;border-radius:999px;background-color:#fcf8feef;color:#2f244a;padding:5px 9px;font-size:13px;font-weight:900;min-height:32px;display:inline-flex;align-items:center;white-space:nowrap}
 .pill.btn{pointer-events:auto;font-size:15px;min-width:39px;justify-content:center}
-.hud #hProg{margin-right:auto}
-.scene-label{position:absolute;bottom:13px;left:14px;color:#fff;background:#191632d9;border:1px solid #ffffff65;border-radius:12px;padding:5px 10px;pointer-events:none;line-height:1.1}
+.scene-label{flex:0 1 auto;color:#fff;background:#191632;border:1px solid #191632;border-radius:12px;padding:5px 8px;line-height:1.1}
 .scene-label strong{display:block;font-size:14px}
 .scene-label small{font-size:9px;letter-spacing:.08em;color:#f6eaf9}
-.float-feedback{position:absolute;z-index:2;left:30%;top:29%;color:#2b2343;background:#fff1b2;border:2px solid #fff;padding:5px 9px;border-radius:15px;pointer-events:none;font-weight:900;font-size:clamp(12px,2.1vw,17px);animation:float-in 850ms ease-out both}
+.scene-feedback{display:grid;place-items:center;min-height:35px;padding:2px 4px 0;overflow:hidden}
+.float-feedback{text-align:center;max-width:100%;color:#2b2343;background:#fff1b2;border:2px solid #fff;padding:5px 9px;border-radius:15px;pointer-events:none;font-weight:900;font-size:clamp(12px,2.1vw,17px);animation:float-in 850ms ease-out both}
 .float-feedback[hidden]{display:none}
 .float-feedback.oops{color:#8e2648;background:#ffe2eb}
-@keyframes float-in{0%{opacity:0;transform:translateY(8px) scale(.85)}18%,75%{opacity:1}100%{opacity:1;transform:translateY(-13px)}}
+@keyframes float-in{0%{opacity:0;transform:translateY(8px) scale(.85)}18%,75%{opacity:1}100%{opacity:1;transform:translateY(0)}}
 .stage.impact{animation:stage-shiver 210ms linear}
 @keyframes stage-shiver{20%,70%{transform:translateX(-2px)}45%{transform:translateX(3px)}}
 .panel{padding:15px;background:var(--paper);border:1px solid #d9cce6;border-radius:24px;box-shadow:0 5px 0 #d5c9e8;min-width:0}
@@ -104,7 +105,8 @@ html[data-lite] :is(.opt,.toast,.float-feedback,.stage.impact){animation:none}
  .stage{border-radius:14px}
  canvas{height:clamp(195px,45vw,285px)}
  .panel{padding:10px 11px;border-radius:19px}
- .scene-label{bottom:9px}
+ .hud{padding-inline:2px}
+ .hud .pill{padding-inline:7px;font-size:12px}
  .bubble{margin-bottom:9px}
  .bubble h2{font-size:22px}
 }
@@ -129,16 +131,20 @@ html[data-lite] :is(.opt,.toast,.float-feedback,.stage.impact){animation:none}
     </div>
   </nav>
   <div class="play-layout">
-   <div class="scene-frame"><div class="stage" id="stage">
-    <canvas id="cv" aria-label="Mầm bay qua các cổng. Độ cao từ 0 đến 4."></canvas>
-    <div class="float-feedback" id="float" aria-hidden="true" hidden></div>
-    <div class="scene-label"><strong id="sceneTitle">Làng nghề</strong><small id="sceneUnit">LOCAL COMMUNITY</small></div>
+   <div class="scene-frame">
     <div class="hud">
-      <span class="pill" id="hStar">⭐ 0</span>
-      <span class="pill" id="hProg">Sẵn sàng</span>
-      <button class="pill btn" id="hMute" aria-label="Tắt âm thanh" aria-pressed="false">🔊</button>
+      <div class="scene-label"><strong id="sceneTitle">Làng nghề</strong><small id="sceneUnit">LOCAL COMMUNITY</small></div>
+      <div class="hud-stats">
+        <span class="pill" id="hStar">⭐ 0</span>
+        <span class="pill" id="hProg">Sẵn sàng</span>
+        <button class="pill btn" id="hMute" aria-label="Tắt âm thanh" aria-pressed="false">🔊</button>
+      </div>
     </div>
-   </div></div>
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Mầm bay qua các cổng. Độ cao từ 0 đến 4."></canvas>
+    </div>
+    <div class="scene-feedback"><div class="float-feedback" id="float" aria-hidden="true" hidden></div></div>
+   </div>
   <main class="panel">
     <section class="screen" id="scStart">
       <div class="bubble"><h2>Chào bạn, mình là Mầm!</h2><p>Đúng thì bay lên, sai thì xuống một bậc. Trả lời trong 5 giây để đón gió xuôi và nhận thêm sao.</p></div>
